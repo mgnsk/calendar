@@ -69,6 +69,15 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
+  const osmTypes = { N: "node", W: "way", R: "relation" };
+  const locationProvider = new GeoSearch.PhotonProvider({
+    params: {
+      limit: 5,
+      // TODO: configure i18n in the calendar application.
+      lang: "en",
+    },
+  });
+
   $('[name="location"]').autocomplete({
     source: function (request, response) {
       const query = request.term.trim();
@@ -79,14 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       $("#location-spinner").css("opacity", "1");
 
-      const providerform = new GeoSearch.OpenStreetMapProvider({
-        params: {
-          limit: 5,
-          // TODO: configure i18n in the calendar application.
-          "accept-language": "en",
-        },
-      });
-      return providerform
+      return locationProvider
         .search({ query })
         .then(function (results) {
           response(results);
@@ -100,8 +102,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     },
     select: function (_, ui) {
-      document.querySelector('[name="osm_type"]').value = ui.item.raw.osm_type;
-      document.querySelector('[name="osm_id"]').value = ui.item.raw.osm_id;
+      const props = ui.item.raw.properties;
+      document.querySelector('[name="osm_type"]').value =
+        osmTypes[props.osm_type] || props.osm_type || "";
+      document.querySelector('[name="osm_id"]').value = props.osm_id || 0;
       document.querySelector('[name="latitude"]').value = ui.item.y;
       document.querySelector('[name="longitude"]').value = ui.item.x;
     },

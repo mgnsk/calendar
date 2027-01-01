@@ -10,12 +10,12 @@ import (
 	"github.com/mgnsk/calendar/domain"
 	"github.com/mgnsk/calendar/handler"
 	"github.com/mgnsk/calendar/model"
-	. "github.com/mgnsk/webkit/testutil"
 	"github.com/mmcdole/gofeed"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gcustom"
 	. "github.com/onsi/gomega/gstruct"
+	. "github.com/onsi/gomega/success"
 )
 
 var _ = Describe("RSS feed output", func() {
@@ -39,20 +39,19 @@ var _ = Describe("RSS feed output", func() {
 	When("events don't exist", func() {
 		DescribeTable("feed types",
 			func(feedType, path, contentType string) {
-				r := Must(server.Client().Get(server.URL + path))
+				r := Successfully(server.Client().Get(server.URL + path))
+				defer func() {
+					Expect(r.Body.Close()).To(Succeed())
+				}()
 
 				Expect(r.StatusCode).To(Equal(http.StatusOK))
-				Expect(r.Header).To(SatisfyAll(
-					HaveKeyWithValue("Content-Type", HaveExactElements(
-						Equal(contentType),
-					)),
-					HaveKeyWithValue("Content-Disposition", HaveExactElements(
-						Equal(`attachment; filename="feed.rss"`),
-					)),
-				))
+				Expect(r.Header).To(ContainMap(http.Header{
+					"Content-Type":        {contentType},
+					"Content-Disposition": {`attachment; filename="feed.rss"`},
+				}))
 
 				fp := gofeed.NewParser()
-				feed := Must(fp.Parse(r.Body))
+				feed := Successfully(fp.Parse(r.Body))
 
 				fields := Fields{
 					"FeedType":    Equal(string(feedType)),
@@ -84,20 +83,19 @@ var _ = Describe("RSS feed output", func() {
 
 		DescribeTable("feed types",
 			func(feedType, path, contentType string) {
-				r := Must(server.Client().Get(server.URL + path))
+				r := Successfully(server.Client().Get(server.URL + path))
+				defer func() {
+					Expect(r.Body.Close()).To(Succeed())
+				}()
 
 				Expect(r.StatusCode).To(Equal(http.StatusOK))
-				Expect(r.Header).To(SatisfyAll(
-					HaveKeyWithValue("Content-Type", HaveExactElements(
-						Equal(contentType),
-					)),
-					HaveKeyWithValue("Content-Disposition", HaveExactElements(
-						Equal(`attachment; filename="feed.rss"`),
-					)),
-				))
+				Expect(r.Header).To(ContainMap(http.Header{
+					"Content-Type":        {contentType},
+					"Content-Disposition": {`attachment; filename="feed.rss"`},
+				}))
 
 				fp := gofeed.NewParser()
-				feed := Must(fp.Parse(r.Body))
+				feed := Successfully(fp.Parse(r.Body))
 
 				fields := Fields{
 					"FeedType":    Equal(string(feedType)),
@@ -164,19 +162,18 @@ var _ = Describe("iCal feed output", func() {
 
 	When("events don't exist", func() {
 		Specify("iCal feed", func() {
-			r := Must(server.Client().Get(server.URL + "/calendar.ics"))
+			r := Successfully(server.Client().Get(server.URL + "/calendar.ics"))
+			defer func() {
+				Expect(r.Body.Close()).To(Succeed())
+			}()
 
 			Expect(r.StatusCode).To(Equal(http.StatusOK))
-			Expect(r.Header).To(SatisfyAll(
-				HaveKeyWithValue("Content-Type", HaveExactElements(
-					Equal("text/calendar; charset=utf-8"),
-				)),
-				HaveKeyWithValue("Content-Disposition", HaveExactElements(
-					Equal(`attachment; filename="calendar.ics"`),
-				)),
-			))
+			Expect(r.Header).To(ContainMap(http.Header{
+				"Content-Type":        {"text/calendar; charset=utf-8"},
+				"Content-Disposition": {`attachment; filename="calendar.ics"`},
+			}))
 
-			cal := Must(ics.ParseCalendar(r.Body))
+			cal := Successfully(ics.ParseCalendar(r.Body))
 
 			Expect(cal.CalendarProperties).To(ContainElements(
 				HaveField("BaseProperty", MatchFields(IgnoreExtras, Fields{
@@ -207,19 +204,18 @@ var _ = Describe("iCal feed output", func() {
 		})
 
 		Specify("iCal feed", func() {
-			r := Must(server.Client().Get(server.URL + "/calendar.ics"))
+			r := Successfully(server.Client().Get(server.URL + "/calendar.ics"))
+			defer func() {
+				Expect(r.Body.Close()).To(Succeed())
+			}()
 
 			Expect(r.StatusCode).To(Equal(http.StatusOK))
-			Expect(r.Header).To(SatisfyAll(
-				HaveKeyWithValue("Content-Type", HaveExactElements(
-					Equal("text/calendar; charset=utf-8"),
-				)),
-				HaveKeyWithValue("Content-Disposition", HaveExactElements(
-					Equal(`attachment; filename="calendar.ics"`),
-				)),
-			))
+			Expect(r.Header).To(ContainMap(http.Header{
+				"Content-Type":        {"text/calendar; charset=utf-8"},
+				"Content-Disposition": {`attachment; filename="calendar.ics"`},
+			}))
 
-			cal := Must(ics.ParseCalendar(r.Body))
+			cal := Successfully(ics.ParseCalendar(r.Body))
 
 			Expect(cal.CalendarProperties).To(ContainElements(
 				HaveField("BaseProperty", MatchFields(IgnoreExtras, Fields{
@@ -240,9 +236,9 @@ var _ = Describe("iCal feed output", func() {
 
 			for _, target := range []*domain.Event{event1, event2, event3} {
 				matchers = append(matchers, MakeMatcher(func(ev *ics.VEvent) (bool, error) {
-					Expect(Must(ev.GetLastModifiedAt())).To(BeTemporally("~", target.GetCreatedAt(), time.Second))
-					Expect(Must(ev.GetStartAt())).To(BeTemporally("~", target.StartAt, time.Second))
-					Expect(Must(ev.GetEndAt())).To(BeTemporally("~", target.StartAt.Add(time.Hour), time.Second))
+					Expect(Successfully(ev.GetLastModifiedAt())).To(BeTemporally("~", target.GetCreatedAt(), time.Second))
+					Expect(Successfully(ev.GetStartAt())).To(BeTemporally("~", target.StartAt, time.Second))
+					Expect(Successfully(ev.GetEndAt())).To(BeTemporally("~", target.StartAt.Add(time.Hour), time.Second))
 
 					summary := ev.GetProperty(ics.ComponentPropertySummary)
 					Expect(summary.Value).To(Equal(target.Title))
@@ -264,6 +260,28 @@ var _ = Describe("iCal feed output", func() {
 			}
 
 			Expect(cal.Events()).To(HaveExactElements(matchers...))
+		})
+	})
+
+	When("an event contains CRLF line breaks and control characters", func() {
+		JustBeforeEach(func(ctx SpecContext) {
+			ev := *event1
+			ev.Description = "Line one\r\nLine two\x07\x1f"
+			Expect(model.InsertEvent(ctx, db, &ev)).To(Succeed())
+		})
+
+		Specify("iCal feed normalizes line breaks and strips control characters", func() {
+			r := Successfully(server.Client().Get(server.URL + "/calendar.ics"))
+			defer func() {
+				Expect(r.Body.Close()).To(Succeed())
+			}()
+			Expect(r.StatusCode).To(Equal(http.StatusOK))
+
+			cal := Successfully(ics.ParseCalendar(r.Body))
+			Expect(cal.Events()).To(HaveLen(1))
+
+			desc := cal.Events()[0].GetProperty(ics.ComponentPropertyDescription)
+			Expect(desc.Value).To(Equal("Line one\nLine two"))
 		})
 	})
 })

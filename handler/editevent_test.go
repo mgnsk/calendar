@@ -10,9 +10,9 @@ import (
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	. "github.com/onsi/gomega/success"
 )
 
 var _ = Describe("edit event", func() {
@@ -228,7 +228,7 @@ var _ = Describe("edit event", func() {
 			Expect(resp.StatusCode).To(Equal(http.StatusSeeOther))
 			Expect(resp.Header.Get("Location")).To(Equal("/edit/" + existing.ID.String()))
 
-			updated := Must(model.GetEvent(ctx, db, existing.ID))
+			updated := Successfully(model.GetEvent(ctx, db, existing.ID))
 			Expect(updated.Title).To(Equal("Updated Title"))
 			Expect(updated.UserID).To(Equal(author1.ID))
 		})
@@ -246,7 +246,7 @@ var _ = Describe("edit event", func() {
 
 			Expect(resp.StatusCode).To(Equal(http.StatusSeeOther))
 
-			updated := Must(model.GetEvent(ctx, db, existing.ID))
+			updated := Successfully(model.GetEvent(ctx, db, existing.ID))
 			Expect(updated.Title).To(Equal("Admin Edited Title"))
 			Expect(updated.UserID).To(Equal(author1.ID))
 		})
@@ -275,7 +275,7 @@ var _ = Describe("edit event", func() {
 			Expect(err).NotTo(HaveOccurred())
 
 			id := lastPathSegment(resp.Header.Get("Location"))
-			ev := Must(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
+			ev := Successfully(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
 			Expect(ev.StartAt.Unix()).To(Equal(expected.Unix()))
 		})
 
@@ -298,7 +298,7 @@ var _ = Describe("edit event", func() {
 			Expect(err).NotTo(HaveOccurred())
 
 			id := lastPathSegment(resp.Header.Get("Location"))
-			ev := Must(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
+			ev := Successfully(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
 			Expect(ev.StartAt.Unix()).To(Equal(expected.Unix()))
 		})
 
@@ -318,7 +318,7 @@ var _ = Describe("edit event", func() {
 			Expect(err).NotTo(HaveOccurred())
 
 			id := lastPathSegment(resp.Header.Get("Location"))
-			ev := Must(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
+			ev := Successfully(model.GetEvent(ctx, db, mustParseSnowflakeID(id)))
 			Expect(ev.StartAt.Unix()).To(Equal(expected.Unix()))
 		})
 
