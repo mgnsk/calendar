@@ -67,7 +67,11 @@ func (h *FeedHandler) HandleICal(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 
-	if err := cal.SerializeTo(w); err != nil {
+	if err := cal.SerializeTo(
+		w,
+		ics.WithStandardsSerialization(),
+		ics.WithInvalidCharHandler(ics.ReplaceInvalidChars("")),
+	); err != nil {
 		panic(err)
 	}
 }

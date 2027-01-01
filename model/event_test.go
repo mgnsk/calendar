@@ -8,10 +8,10 @@ import (
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gstruct"
+	. "github.com/onsi/gomega/success"
 )
 
 var _ = Describe("updating events", func() {
@@ -38,7 +38,7 @@ var _ = Describe("updating events", func() {
 		Expect(model.InsertEvent(ctx, db, ev)).To(Succeed())
 
 		By("asserting tags are created", func() {
-			tags := Must(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
+			tags := Successfully(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
 
 			Expect(tags).To(HaveExactElements(
 				HaveField("Name", "description"),
@@ -55,7 +55,7 @@ var _ = Describe("updating events", func() {
 		})
 
 		Specify("tags are removed", func(ctx SpecContext) {
-			tags := Must(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
+			tags := Successfully(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
 
 			Expect(tags).To(BeEmpty())
 		})
@@ -116,7 +116,7 @@ var _ = Describe("listing events", func() {
 	})
 
 	Specify("draft event tags are not inserted", func(ctx SpecContext) {
-		tags := Must(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
+		tags := Successfully(model.ListTags(ctx, db, time.Time{}, time.Time{}, 0, 0))
 
 		Expect(tags).To(HaveExactElements(
 			PointTo(MatchAllFields(Fields{
@@ -137,7 +137,7 @@ var _ = Describe("full text search", func() {
 	)
 
 	JustBeforeEach(func(ctx SpecContext) {
-		startTime = Must(time.Parse(time.RFC3339, "2025-01-03T18:00:00+02:00"))
+		startTime = Successfully(time.Parse(time.RFC3339, "2025-01-03T18:00:00+02:00"))
 		endTime = startTime.Add(time.Hour)
 
 		By("inserting events", func() {
@@ -195,7 +195,7 @@ var _ = Describe("full text search", func() {
 
 	DescribeTable("valid queries",
 		func(ctx SpecContext, query string) {
-			result := Must(
+			result := Successfully(
 				model.NewEventsQuery().
 					WithStartAtFrom(startTime).
 					WithStartAtUntil(endTime).
@@ -253,7 +253,7 @@ var _ = Describe("concurrent insert", func() {
 
 		wg.Wait()
 
-		events := Must(model.NewEventsQuery().WithOrder(0, model.OrderStartAtAsc).List(ctx, db))
+		events := Successfully(model.NewEventsQuery().WithOrder(0, model.OrderStartAtAsc).List(ctx, db))
 		Expect(events).To(HaveLen(100))
 	})
 })

@@ -4,10 +4,10 @@ import (
 	"github.com/mgnsk/calendar/domain"
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gstruct"
+	. "github.com/onsi/gomega/success"
 )
 
 // Note: basic insert / duplicate-username / delete flows are covered by the
@@ -38,7 +38,7 @@ var _ = Describe("updating users", func() {
 				Role:     domain.Author,
 			})).To(Succeed())
 
-			user := Must(model.GetUserByUsername(ctx, db, "username2"))
+			user := Successfully(model.GetUserByUsername(ctx, db, "username2"))
 			Expect(user).To(PointTo(MatchAllFields(Fields{
 				"ID":       Equal(userID),
 				"Username": Equal("username2"),
@@ -62,7 +62,7 @@ var _ = Describe("listing users", func() {
 	})
 
 	Specify("users are listed in creation time asc", func(ctx SpecContext) {
-		users := Must(model.ListUsers(ctx, db))
+		users := Successfully(model.ListUsers(ctx, db))
 
 		Expect(users).To(HaveExactElements(
 			HaveField("Username", "user1"),

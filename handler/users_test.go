@@ -12,9 +12,9 @@ import (
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	. "github.com/onsi/gomega/success"
 )
 
 func extractInviteToken(body string) string {
@@ -107,7 +107,7 @@ var _ = Describe("users management", func() {
 			token := extractInviteToken(body)
 			Expect(token).NotTo(BeEmpty())
 
-			invite := Must(model.GetInvite(ctx, db, uuid.MustParse(token)))
+			invite := Successfully(model.GetInvite(ctx, db, uuid.MustParse(token)))
 			Expect(invite.IsValid()).To(BeTrue())
 			Expect(time.Until(invite.ValidUntil)).To(BeNumerically("~", 72*time.Hour, time.Minute))
 		})
@@ -228,7 +228,7 @@ var _ = Describe("users management", func() {
 			Expect(body).To(ContainSubstring("User already exists"))
 
 			// Invite must still be usable (the failed tx must have rolled back).
-			invite := Must(model.GetInvite(ctx, db, token))
+			invite := Successfully(model.GetInvite(ctx, db, token))
 			Expect(invite.IsValid()).To(BeTrue())
 		})
 
@@ -252,7 +252,7 @@ var _ = Describe("users management", func() {
 			Expect(resp.Header.Get("Location")).To(Equal("/"))
 			Expect(sessionCookieValue(ts, client)).NotTo(BeEmpty())
 
-			newUser := Must(model.GetUserByUsername(ctx, db, "newuser"))
+			newUser := Successfully(model.GetUserByUsername(ctx, db, "newuser"))
 			Expect(newUser.Role).To(Equal(domain.Author))
 
 			_, err := model.GetInvite(ctx, db, token)
@@ -386,7 +386,7 @@ var _ = Describe("users management", func() {
 			Expect(resp.StatusCode).To(Equal(http.StatusOK))
 			Expect(resp.Header.Get("HX-Refresh")).To(Equal("true"))
 
-			updated := Must(model.GetUser(ctx, db, author1.ID))
+			updated := Successfully(model.GetUser(ctx, db, author1.ID))
 			Expect(updated.Role).To(Equal(domain.Admin))
 
 			// The newly promoted admin can now reach an admin-only page.

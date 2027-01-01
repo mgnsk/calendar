@@ -73,7 +73,7 @@ var _ = Describe("Content-Security-Policy", func() {
 
 		Expect(resp.StatusCode).To(Equal(http.StatusOK))
 		Expect(body).To(ContainSubstring(
-			`content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;unsafe-inline&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; connect-src &#39;self&#39; nominatim.openstreetmap.org"`,
+			`content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;unsafe-inline&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; connect-src &#39;self&#39; photon.komoot.io"`,
 		))
 		Expect(body).To(ContainSubstring(`http-equiv="Content-Security-Policy"`))
 	})

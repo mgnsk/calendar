@@ -127,10 +127,15 @@ func mustCreateUser(ctx context.Context, username, password string, role domain.
 	return user
 }
 
+type testResponse struct {
+	StatusCode int
+	Header     http.Header
+}
+
 // doForm issues a POST with an application/x-www-form-urlencoded body,
-// optionally marked as an HTMX request, returning the response (with its
-// body drained and closed) and the body content.
-func doForm(client *http.Client, ts *httptest.Server, path string, form url.Values, hx bool) (*http.Response, string) {
+// optionally marked as an HTMX request, returning the response metadata
+// (with its body drained and closed) and the body content.
+func doForm(client *http.Client, ts *httptest.Server, path string, form url.Values, hx bool) (testResponse, string) {
 	req, err := http.NewRequest(http.MethodPost, ts.URL+path, strings.NewReader(form.Encode()))
 	Expect(err).NotTo(HaveOccurred())
 
@@ -144,7 +149,7 @@ func doForm(client *http.Client, ts *httptest.Server, path string, form url.Valu
 
 // doGet issues a GET request with optional query params, optionally marked
 // as an HTMX request.
-func doGet(client *http.Client, ts *httptest.Server, path string, query url.Values, hx bool) (*http.Response, string) {
+func doGet(client *http.Client, ts *httptest.Server, path string, query url.Values, hx bool) (testResponse, string) {
 	u := ts.URL + path
 	if len(query) > 0 {
 		u += "?" + query.Encode()
@@ -160,7 +165,7 @@ func doGet(client *http.Client, ts *httptest.Server, path string, query url.Valu
 	return doRequest(client, req)
 }
 
-func doRequest(client *http.Client, req *http.Request) (*http.Response, string) {
+func doRequest(client *http.Client, req *http.Request) (testResponse, string) {
 	resp, err := client.Do(req)
 	Expect(err).NotTo(HaveOccurred())
 
@@ -168,7 +173,10 @@ func doRequest(client *http.Client, req *http.Request) (*http.Response, string) 
 	Expect(err).NotTo(HaveOccurred())
 	Expect(resp.Body.Close()).To(Succeed())
 
-	return resp, string(body)
+	return testResponse{
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
+	}, string(body)
 }
 
 // loginAs logs in as username/password using client against ts, asserting

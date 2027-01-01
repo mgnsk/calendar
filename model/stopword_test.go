@@ -3,9 +3,9 @@ package model_test
 import (
 	"github.com/mgnsk/calendar/domain"
 	"github.com/mgnsk/calendar/model"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	. "github.com/onsi/gomega/success"
 )
 
 // Note: the happy-path insert flow is covered by the settings HTTP
@@ -21,7 +21,7 @@ var _ = Describe("setting stopwords", func() {
 		It("is ignored", func(ctx SpecContext) {
 			Expect(model.SetStopWords(ctx, db, domain.NewStopWordList("word1", "word2", "word3"))).To(Succeed())
 
-			words := Must(model.ListStopWords(ctx, db))
+			words := Successfully(model.ListStopWords(ctx, db))
 
 			Expect(words).To(HaveExactElements(
 				"word1",

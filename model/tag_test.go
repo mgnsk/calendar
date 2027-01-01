@@ -6,10 +6,10 @@ import (
 	"github.com/mgnsk/calendar/domain"
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gstruct"
+	. "github.com/onsi/gomega/success"
 )
 
 var _ = Describe("listing tags", func() {
@@ -57,7 +57,7 @@ var _ = Describe("listing tags", func() {
 	})
 
 	Specify("tags contain the number of related future events", func(ctx SpecContext) {
-		tags := Must(model.ListTags(ctx, db, time.Now(), time.Time{}, 0, 0))
+		tags := Successfully(model.ListTags(ctx, db, time.Now(), time.Time{}, 0, 0))
 
 		Expect(tags).To(HaveExactElements(
 			PointTo(MatchFields(IgnoreExtras, Fields{
@@ -88,7 +88,7 @@ var _ = Describe("listing tags", func() {
 	})
 
 	Specify("tags contain the number of related past events", func(ctx SpecContext) {
-		tags := Must(model.ListTags(ctx, db, time.Time{}, time.Now(), 0, 0))
+		tags := Successfully(model.ListTags(ctx, db, time.Time{}, time.Now(), 0, 0))
 
 		Expect(tags).To(HaveExactElements(
 			PointTo(MatchFields(IgnoreExtras, Fields{
@@ -109,7 +109,7 @@ var _ = Describe("listing tags", func() {
 	})
 
 	Specify("tags contain the number of related user events", func(ctx SpecContext) {
-		tags := Must(model.ListTags(ctx, db, time.Time{}, time.Time{}, 1, 0))
+		tags := Successfully(model.ListTags(ctx, db, time.Time{}, time.Time{}, 1, 0))
 
 		Expect(tags).To(HaveExactElements(
 			PointTo(MatchFields(IgnoreExtras, Fields{
@@ -137,7 +137,7 @@ var _ = Describe("listing tags", func() {
 	Specify("tags exclude stopwords case-insensitive", func(ctx SpecContext) {
 		Expect(model.SetStopWords(ctx, db, domain.NewStopWordList("desc", "TAG2"))).To(Succeed())
 
-		tags := Must(model.ListTags(ctx, db, time.Now(), time.Time{}, 0, 0))
+		tags := Successfully(model.ListTags(ctx, db, time.Now(), time.Time{}, 0, 0))
 
 		Expect(tags).To(HaveExactElements(
 			PointTo(MatchFields(IgnoreExtras, Fields{

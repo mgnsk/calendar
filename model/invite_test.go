@@ -8,9 +8,9 @@ import (
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit"
 	"github.com/mgnsk/webkit/snowflake"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	. "github.com/onsi/gomega/success"
 )
 
 // Note: basic insert/delete flows are covered by the invite and register HTTP
@@ -46,7 +46,7 @@ var _ = Describe("deleting expired invites", func() {
 			Expect(model.DeleteExpiredInvites(ctx, db)).To(Succeed())
 
 			By("asserting invite in future exists", func() {
-				invite := Must(model.GetInvite(ctx, db, tokenFuture))
+				invite := Successfully(model.GetInvite(ctx, db, tokenFuture))
 				Expect(invite.Token).To(Equal(tokenFuture))
 			})
 
@@ -75,7 +75,7 @@ var _ = Describe("deleting expired invites", func() {
 			Expect(model.DeleteExpiredInvites(ctx, db)).To(Succeed())
 
 			By("asserting invite in future exists", func() {
-				invite := Must(model.GetInvite(ctx, db, tokenFuture))
+				invite := Successfully(model.GetInvite(ctx, db, tokenFuture))
 				Expect(invite.Token).To(Equal(tokenFuture))
 			})
 		})

@@ -7,9 +7,9 @@ import (
 
 	"github.com/mgnsk/calendar/model"
 	"github.com/mgnsk/webkit"
-	. "github.com/mgnsk/webkit/testutil"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	. "github.com/onsi/gomega/success"
 )
 
 var _ = Describe("setup", func() {
@@ -80,11 +80,11 @@ var _ = Describe("setup", func() {
 			Expect(resp.Header.Get("Location")).To(Equal("/"))
 			Expect(sessionCookieValue(ts, client)).NotTo(BeEmpty())
 
-			settings := Must(model.GetSettings(ctx, db))
+			settings := Successfully(model.GetSettings(ctx, db))
 			Expect(settings.Title).To(Equal("My Calendar"))
 			Expect(settings.Description).To(Equal("My Calendar Description"))
 
-			user := Must(model.GetUserByUsername(ctx, db, "admin"))
+			user := Successfully(model.GetUserByUsername(ctx, db, "admin"))
 			Expect(user.Role).To(BeEquivalentTo("admin"))
 
 			// The new admin can now reach an admin-only page.
